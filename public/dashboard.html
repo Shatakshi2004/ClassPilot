@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClassPilot - Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f5f5f5; }
+        
+        .header {
+            background: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .user-pic {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+        }
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        h1 { margin-bottom: 30px; color: #333; }
+        
+        .form-container { background: white; padding: 20px; border-radius: 8px; margin-bottom: 30px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; }
+        button.submit-btn { background: #007bff; color: white; padding: 12px 24px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button.submit-btn:hover { background: #0056b3; }
+        button.submit-btn:disabled { background: #ccc; cursor: not-allowed; }
+        
+        .results { display: none; }
+        .section { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .section h2 { margin-bottom: 15px; color: #333; }
+        .day-schedule { margin-bottom: 15px; padding: 10px; background: #f9f9f9; border-left: 4px solid #007bff; }
+        .day-schedule h3 { margin-bottom: 10px; color: #007bff; }
+        .task { margin-bottom: 8px; padding-left: 15px; }
+        .skill-item { margin-bottom: 15px; padding: 10px; background: #f9f9f9; border-left: 4px solid #28a745; }
+        .skill-item h3 { color: #28a745; margin-bottom: 5px; }
+        .priority { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 12px; margin-left: 10px; }
+        .priority-high { background: #dc3545; color: white; }
+        .priority-medium { background: #ffc107; color: black; }
+        .priority-low { background: #6c757d; color: white; }
+        .steps { margin-top: 10px; padding-left: 20px; }
+        .error { color: red; padding: 10px; background: #ffe6e6; border-radius: 4px; margin-bottom: 20px; display: none; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>📚 ClassPilot</h2>
+        <div class="user-info">
+            <img id="userPic" class="user-pic" src="" alt="User">
+            <span id="userName"></span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>Generate Your Study Plan</h1>
+        
+        <div class="error" id="error"></div>
+        
+        <div class="form-container">
+            <form id="planForm">
+                <div class="form-group">
+                    <label for="degree">Degree/Program:</label>
+                    <input type="text" id="degree" required placeholder="e.g., Computer Science">
+                </div>
+                
+                <div class="form-group">
+                    <label for="subjects">Subjects (comma-separated):</label>
+                    <input type="text" id="subjects" required placeholder="e.g., Math, Physics, Programming">
+                </div>
+                
+                <div class="form-group">
+                    <label for="careerGoal">Career Goal:</label>
+                    <input type="text" id="careerGoal" required placeholder="e.g., Software Engineer">
+                </div>
+                
+                <div class="form-group">
+                    <label for="hoursPerDay">Hours Available per Day:</label>
+                    <input type="number" id="hoursPerDay" min="1" max="12" required placeholder="e.g., 4">
+                </div>
+                
+                <button type="submit" class="submit-btn" id="submitBtn">Generate Study Plan</button>
+            </form>
+        </div>
+        
+        <div class="results" id="results">
+            <div class="section">
+                <h2>📅 Weekly Study Schedule</h2>
+                <div id="scheduleContainer"></div>
+            </div>
+            
+            <div class="section">
+                <h2>🎯 Skill Roadmap</h2>
+                <div id="roadmapContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check authentication
+        fetch('/auth/user')
+            .then(res => res.json())
+            .then(data => {
+                if (!data.authenticated) {
+                    window.location.href = '/';
+                } else {
+                    document.getElementById('userName').textContent = data.user.name;
+                    document.getElementById('userPic').src = data.user.picture;
+                }
+            });
+
+        function logout() {
+            window.location.href = '/auth/logout';
+        }
+
+        const form = document.getElementById('planForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const resultsDiv = document.getElementById('results');
+        const scheduleContainer = document.getElementById('scheduleContainer');
+        const roadmapContainer = document.getElementById('roadmapContainer');
+        const errorDiv = document.getElementById('error');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            errorDiv.style.display = 'none';
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Generating...';
+            resultsDiv.style.display = 'none';
+
+            const formData = {
+                degree: document.getElementById('degree').value,
+                subjects: document.getElementById('subjects').value,
+                careerGoal: document.getElementById('careerGoal').value,
+                hoursPerDay: document.getElementById('hoursPerDay').value
+            };
+
+            try {
+                const response = await fetch('/generate-plan', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData),
+                    credentials: 'include'
+                });
+
+                if (response.status === 401) {
+                    window.location.href = '/';
+                    return;
+                }
+
+                const result = await response.json();
+
+                if (result.success) {
+                    displayResults(result.data);
+                } else {
+                    showError(result.error || 'Failed to generate plan');
+                }
+            } catch (error) {
+                showError('Failed to connect to server: ' + error.message);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Generate Study Plan';
+            }
+        });
+
+        function displayResults(data) {
+            scheduleContainer.innerHTML = data.weeklySchedule.map(day => `
+                <div class="day-schedule">
+                    <h3>${day.day}</h3>
+                    ${day.tasks.map(task => `
+                        <div class="task">
+                            <strong>${task.subject}</strong> - ${task.hours}h: ${task.focus}
+                        </div>
+                    `).join('')}
+                </div>
+            `).join('');
+
+            roadmapContainer.innerHTML = data.skillRoadmap.map(skill => `
+                <div class="skill-item">
+                    <h3>
+                        ${skill.skill}
+                        <span class="priority priority-${skill.priority.toLowerCase()}">${skill.priority}</span>
+                    </h3>
+                    <div class="steps">
+                        <strong>Steps:</strong>
+                        <ul>
+                            ${skill.steps.map(step => `<li>${step}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+            `).join('');
+
+            resultsDiv.style.display = 'block';
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showError(message) {
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
