@@ -1,67 +1,67 @@
 ClassPilot
 
- • Built for learners. Powered by AI.
+     • Built for learners. Powered by AI.
 
- • ClassPilot is a web application that helps students and career switchers create realistic, personalized study plans based on their goals, available time, and skill level.
+     • ClassPilot is a web application that helps students and career switchers create realistic, personalized study plans based on their goals, available time, and skill level.
 
- • Unlike generic AI chat tools, ClassPilot provides structure, continuity, and memory — turning one-off AI answers into an actual learning system.
+     • Unlike generic AI chat tools, ClassPilot provides structure, continuity, and memory — turning one-off AI answers into an actual learning system.
 
--> Why ClassPilot?
+Why ClassPilot?
 
- • Anyone can ask an AI to “generate a study plan”.
+    • Anyone can ask an AI to “generate a study plan”.
 
-ClassPilot exists because:
+    ClassPilot exists because:
 
- • Most people don’t know what to ask
+       • Most people don’t know what to ask
 
- • Plans need to be structured, realistic, and repeatable
+       • Plans need to be structured, realistic, and repeatable
 
- • Learners need a place where their goals, time, and progress are remembered
+       • Learners need a place where their goals, time, and progress are remembered
 
- • ClassPilot removes guesswork and decision fatigue by guiding users through a simple flow and generating plans that fit real life.
+       • ClassPilot removes guesswork and decision fatigue by guiding users through a simple flow and generating plans that fit real life.
 
--> Who is this for?
+Who is this for?
 
-ClassPilot supports multiple learner types:
+    ClassPilot supports multiple learner types:
 
- • Students
+       • Students
 
- • School or college students
+       • School or college students
 
- • Preparing for exams, semesters, or placements
+       • Preparing for exams, semesters, or placements
 
- • Managing multiple subjects with limited time
+       • Managing multiple subjects with limited time
 
- • Career Switchers & Self-Learners
+       • Career Switchers & Self-Learners
 
- • Adults transitioning into a new field
+       • Adults transitioning into a new field
 
- • Learning skills like programming, data, design, etc.
+       • Learning skills like programming, data, design, etc.
 
 
 Plans are based on skills, goals, and time, not academic labels.
 
--> Key Features
+     Key Features
 
- • Google Authentication
+       • Google Authentication
 
- • Email / Password Signup & Login
+       • Email / Password Signup & Login
 
- • AI-Generated Study Plans
+       • AI-Generated Study Plans
 
--> It is personalized by:
+It is personalized by:
 
- • Subjects / skills
+     • Subjects / skills
 
- • Career goal
+     • Career goal
 
- • Available hours per day
+     • Available hours per day
 
- • Current skill level
+     • Current skill level
 
-💾 User Accounts with Saved Plans
+     • User Accounts with Saved Plans
 
-🖥️ Simple, distraction-free dashboard
+     • Simple, distraction-free dashboard
 
 Tech Stack
 
